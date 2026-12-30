@@ -134,8 +134,8 @@ h4{margin:14px 0 4px;color:var(--mut);font-weight:normal}
 
 <script>
 const C=["Income","Food","Car","Personal","Home","Save","Error"],SH=["Inc","Food","Car","Pers","Home","Save","Error"];
-const COL=["#ff9f43","#4da3ff","#c77dff","#ff6b9d","#f5c542","#ff7f50"];
-const CC={Income:"#5fd68a"};C.slice(1).forEach((c,i)=>CC[c]=COL[i]);
+const COL=["#ff9f43","#4da3ff","#c77dff","#ff6b9d","#f5c542","#000000"];
+const CC={Income:"#5fd68a"};C.slice(1).forEach((c,i)=>CC[c]=COL[i]);CC.Error="#9a9aa3";
 const ICN={Food:"food",Car:"car",Personal:"person",Home:"home",Save:"pig",Error:"error",Income:"up"};
 const P={
  add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
@@ -204,7 +204,7 @@ function shareGraph(tot,av){
  const sp=spent(tot),ws=C.slice(1).map(c=>sp?tot[c]/sp:0);
  let g=`<svg viewBox="0 0 360 ${C.slice(1).length*30+6}">`;
  C.slice(1).forEach((c,j)=>{const y=j*30+6,w=ws[j]*220;
-  g+=`<text x="0" y="${y+15}" font-size="13">${SH[j+1]}</text><rect x="50" y="${y}" width="220" height="20" rx="4" fill="#26262a"/><rect x="50" y="${y}" width="${w}" height="20" rx="4" fill="${COL[j]}"/>`;
+  g+=`<text x="0" y="${y+15}" font-size="13">${SH[j+1]}</text><rect x="50" y="${y}" width="220" height="20" rx="4" fill="#26262a"/><rect x="50" y="${y}" width="${w}" height="20" rx="4" fill="${COL[j]}"${COL[j]=="#000000"?' stroke="#ccc"':""}/>`;
   if(av)g+=`<line x1="${50+av[j]*220}" x2="${50+av[j]*220}" y1="${y-3}" y2="${y+23}" stroke="#fff" stroke-width="2.5"/>`;
   g+=`<text x="276" y="${y+15}" font-size="13">${Math.round(ws[j]*100)}%${av?" / "+Math.round(av[j]*100)+"%":""}</text>`;});
  return g+"</svg>";}
@@ -370,7 +370,7 @@ function drawYear(){
  const mx=Math.max(...T.map(t=>spent(t.s)),1),H=170,W=12*30+10;
  let bars=`<svg viewBox="0 0 ${W} ${H+18}" width="100%">`;
  T.forEach((t,i)=>{let y=H;C.slice(1).forEach((c,j)=>{const hh=t.s[c]/mx*H;y-=hh;
-  bars+=`<rect x="${i*30+8}" y="${y}" width="22" height="${hh}" fill="${COL[j]}"/>`;});
+  bars+=`<rect x="${i*30+8}" y="${y}" width="22" height="${hh}" fill="${COL[j]}"${COL[j]=="#000000"?' stroke="#ccc"':""}/>`;});
   bars+=`<text x="${i*30+19}" y="${H+13}" font-size="11" text-anchor="middle">${MN[i]}</text>`;});
  bars+="</svg>";
  const bs=D.map(t=>t.b),lo=Math.min(...bs,0),hi=Math.max(...bs,1),h2=110;
@@ -387,7 +387,7 @@ function drawYear(){
  const rows=D.map(t=>`<tr><td>${MN[+t.m.slice(5)-1]}</td>${tds(t.s,true)}<td><b>${Math.round(t.b)}</b></td></tr>`).join("");
  $("p3").innerHTML=`<div class="two"><div>${hd}
   <div class="tiles">${tile("Расход за год",m(spent(ys)))}${tile("Доход за год",m(ys.Income),"pos","inc")}</div>
-  <div class="leg">`+C.slice(1).map((c,j)=>`<span><i style="background:${COL[j]}"></i>${c}</span>`).join("")+`</div>
+  <div class="leg">`+C.slice(1).map((c,j)=>`<span><i style="background:${COL[j]};outline:1px solid #777"></i>${c}</span>`).join("")+`</div>
   <h4>Расходы по месяцам</h4><div class="gr chart">${bars}</div><h4>Баланс</h4><div class="gr chart">${line}</div>
   </div><div>
   <div class="hscroll table-scroll" tabindex="0" role="region" aria-label="Итоги расходов за год, прокручивайте по горизонтали">
