@@ -57,6 +57,12 @@ td.dsw{text-align:left;padding:0}
 .sum td{font-size:17px;font-weight:bold;background:var(--card);border-top:2px solid #666}
 .sum td.inc{background:#13241a}
 .td td{background:#2a2a14}
+.hscroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#777 #252529}
+.hscroll::-webkit-scrollbar{height:8px}
+.hscroll::-webkit-scrollbar-track{background:#252529;border-radius:4px}
+.hscroll::-webkit-scrollbar-thumb{background:#777;border-radius:4px}
+.table-scroll table{min-width:640px}
+.chart-scroll svg{min-width:560px}
 .leg span{display:inline-block;margin:2px 12px 2px 0;font-size:13px;color:var(--mut)}
 .leg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
 svg text{fill:#bbb}
@@ -126,10 +132,10 @@ h4{margin:14px 0 4px;color:var(--mut);font-weight:normal}
 <div id="toast" hidden></div>
 
 <script>
-const C=["Income","Food","Car","Personal","Home","Save"],SH=["Inc","Food","Car","Pers","Home","Save"];
-const COL=["#ff9f43","#4da3ff","#c77dff","#ff6b9d","#f5c542"];
+const C=["Income","Food","Car","Personal","Home","Save","Error"],SH=["Inc","Food","Car","Pers","Home","Save","Error"];
+const COL=["#ff9f43","#4da3ff","#c77dff","#ff6b9d","#f5c542","#ff7f50"];
 const CC={Income:"#5fd68a"};C.slice(1).forEach((c,i)=>CC[c]=COL[i]);
-const ICN={Food:"food",Car:"car",Personal:"person",Home:"home",Save:"pig",Income:"up"};
+const ICN={Food:"food",Car:"car",Personal:"person",Home:"home",Save:"pig",Error:"error",Income:"up"};
 const P={
  add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
  week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17.5h2M11 17.5h2"/>',
@@ -140,6 +146,7 @@ const P={
  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
  home:'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',
  pig:'<path d="M19 12c0-3-3-5-7-5s-7 2-7 5 1 4 3 5v3h3v-1h2v1h3v-3c2-1 3-2 3-5z"/><path d="M19 11h2v3h-2M11 4.5h3"/><circle cx="9" cy="11.5" r=".6"/>',
+ error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/>',
  up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
  down:'<path d="M12 5v14M5 12l7 7 7-7"/>',
  disk:'<path d="M5 3h12l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',
@@ -284,11 +291,12 @@ function drawWeek(){
  $("p1").innerHTML=`<div class="two"><div>
  <div class="nav"><button onclick="wk=addD(wk,-7);draw()">${ic("l",22)}</button><b>${sh(days[0])} – ${sh(days[6])}</b><button onclick="wk=addD(wk,7);draw()">${ic("r",22)}</button></div>
  <div class="tiles">${tile("Расход за неделю",m(sp))}${tile("Доход за неделю",m(tot.Income),"pos","inc")}</div>
+ <div class="hscroll table-scroll" tabindex="0" role="region" aria-label="Итоги расходов за неделю, прокручивайте по горизонтали">
  <table><tr><th>День</th>${ths}<th style="width:26%">Описание</th></tr>${rows}
- <tr class="sum"><td>Итого</td>${tds(tot)}<td></td></tr></table>
+ <tr class="sum"><td>Итого</td>${tds(tot)}<td></td></tr></table></div>
  </div><div>
  <h4>Доли расходов: неделя (полоса) / среднее по прошлым неделям (белая метка)</h4>
- <div class="gr">${shareGraph(tot,av)}</div>
+ <div class="gr hscroll chart-scroll" tabindex="0" role="region" aria-label="График долей расходов за неделю">${shareGraph(tot,av)}</div>
  ${av?"":"<p class='mut'><small>Среднее появится после первой завершённой недели.</small></p>"}
  </div></div>`;}
 
@@ -338,16 +346,17 @@ function drawMonth(){
  ${tile("Расход против прошлого месяца",mg.pt?ms(dv):"—",mg.pt?sg(-dv):"")}${tile("Доход против прошлого месяца",mg.pi?ms(di):"—",mg.pi?sg(di):"","inc")}${tile("В среднем за неделю",m(sp/(n/7)))}</div>
  </div><div class="b">
  <h4>Нарастающим итогом: расход и доход</h4>
- <div class="gr cat-trigger" role="button" tabindex="0" aria-label="Показать расходы по категориям за месяц" onclick="openCatStats()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCatStats();}">${mg.svg}<div class="leg"><span><i style="background:#ff4d4d"></i>расход, этот месяц</span><span><i style="background:#f5c542"></i>расход, итог прошлого</span><span><i style="background:#5fd68a"></i>доход, этот месяц</span><span><i style="background:#4da3ff"></i>доход, итог прошлого</span></div><small>Нажмите, чтобы посмотреть расходы по категориям</small></div>
+ <div class="gr cat-trigger" role="button" tabindex="0" aria-label="Показать расходы по категориям за месяц" onclick="openCatStats()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCatStats();}"><div class="hscroll chart-scroll" tabindex="0" role="region" aria-label="Накопительный график за месяц" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">${mg.svg}</div><div class="leg"><span><i style="background:#ff4d4d"></i>расход, этот месяц</span><span><i style="background:#f5c542"></i>расход, итог прошлого</span><span><i style="background:#5fd68a"></i>доход, этот месяц</span><span><i style="background:#4da3ff"></i>доход, итог прошлого</span></div><small>Нажмите, чтобы посмотреть расходы по категориям</small></div>
  <h4>Доли расходов: месяц (полоса) / среднее по прошлым месяцам (белая метка)</h4>
- <div class="gr">${shareGraph(tot,av)}</div>
+ <div class="gr hscroll chart-scroll">${shareGraph(tot,av)}</div>
  ${av?"":"<p class='mut'><small>Среднее появится после первого завершённого месяца.</small></p>"}
  <p class="mut">Старт месяца (очисти поле, чтобы взять баланс прошлого месяца):</p>
  <input type="number" step="0.01" value="${st.toFixed(2)}" onchange="setStart(this.value)">
  </div><div class="c">
+ <div class="hscroll table-scroll" tabindex="0" role="region" aria-label="Итоги расходов за месяц, прокручивайте по горизонтали">
  <table><tr><th>День</th>${ths}<th>Нед.</th></tr>${rows}
  <tr class="sum"><td>Итого</td>${tds(tot)}<td></td></tr>
- <tr><td>Доля</td><td></td>${shr}<td></td></tr></table>
+ <tr><td>Доля</td><td></td>${shr}<td></td></tr></table></div>
  </div></div>`;
  if(!$("cs").hidden)drawCatStats();}
 
@@ -378,11 +387,12 @@ function drawYear(){
  $("p3").innerHTML=`<div class="two"><div>${hd}
   <div class="tiles">${tile("Расход за год",m(spent(ys)))}${tile("Доход за год",m(ys.Income),"pos","inc")}</div>
   <div class="leg">`+C.slice(1).map((c,j)=>`<span><i style="background:${COL[j]}"></i>${c}</span>`).join("")+`</div>
-  <h4>Расходы по месяцам</h4><div class="gr">${bars}</div><h4>Баланс</h4><div class="gr">${line}</div>
+  <h4>Расходы по месяцам</h4><div class="gr hscroll chart-scroll">${bars}</div><h4>Баланс</h4><div class="gr hscroll chart-scroll">${line}</div>
   </div><div>
+  <div class="hscroll table-scroll" tabindex="0" role="region" aria-label="Итоги расходов за год, прокручивайте по горизонтали">
   <table><tr><th>Мес</th>${ths}<th>Bal</th></tr>${rows}
   <tr class="sum"><td>Год</td>${tds(ys,true)}<td></td></tr>
-  <tr><td>Сред.</td>${tds(va,true)}<td></td></tr></table>
+  <tr><td>Сред.</td>${tds(va,true)}<td></td></tr></table></div>
   <p class="mut"><small>Сред. считается без текущего месяца. Доли расходов: ${share}</small></p>
   </div></div>`;}
 
