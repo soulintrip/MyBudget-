@@ -62,12 +62,21 @@ td.dsw{text-align:left;padding:0}
 svg text{fill:#bbb}
 h4{margin:14px 0 4px;color:var(--mut);font-weight:normal}
 .gr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.cat-trigger{text-align:left;color:inherit;width:100%;font:inherit;cursor:pointer}
+.cat-trigger small{display:block;color:var(--mut);text-align:center}
+.catrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.catrow:last-child{border-bottom:0}
+.catrow .ct{display:flex;justify-content:space-between;gap:12px}
+.catrow .ct span:first-child{font-weight:600}
+.catrow .ct span:last-child{color:var(--mut)}
+.catbar{height:8px;background:#26262a;border-radius:4px;margin-top:7px;overflow:hidden}
+.catbar i{display:block;height:100%;border-radius:4px}
 .ent{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;margin:6px 0;background:var(--card)}
 .ent .ei{color:var(--c);display:flex}
 .ent .et{flex:1;min-width:0}
 .ent .et small{display:block;color:var(--mut);white-space:pre-wrap;word-break:break-word}
 .ent .am{font-weight:bold;font-size:18px}
-#dv,#bkm,#ed{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#dv,#bkm,#ed,#cs{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 #ed{z-index:11}
 .sheet{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;max-height:85vh;overflow:auto;padding:12px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#2a2a2e;border:1px solid var(--line);border-radius:14px;padding:10px 14px;z-index:20;display:flex;gap:14px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}
@@ -112,6 +121,7 @@ h4{margin:14px 0 4px;color:var(--mut);font-weight:normal}
 <div id="bkm" hidden onclick="if(event.target==this)this.hidden=true"><div class="sheet" id="bkc"></div></div>
 <input type="file" id="fi" accept=".json" hidden onchange="restore(this)">
 <div id="dv" hidden onclick="if(event.target==this)closeDay()"><div class="sheet" id="dvc"></div></div>
+<div id="cs" hidden onclick="if(event.target==this)closeCatStats()"><div class="sheet" id="csc"></div></div>
 <div id="ed" hidden onclick="if(event.target==this)closeEd()"><div class="sheet" id="edc"></div></div>
 <div id="toast" hidden></div>
 
@@ -302,6 +312,17 @@ function monthGraph(n){
  if(ci.length)g+=pl(ci,"#5fd68a")+lab(X(ci.length),cI,"#5fd68a",cI>=cv);
  return{svg:g+"</svg>",pt,pi};}
 
+function openCatStats(){drawCatStats();$("cs").hidden=false;}
+function closeCatStats(){$("cs").hidden=true;}
+function drawCatStats(){
+ const totals=mTot(mo),sp=spent(totals);
+ const rows=C.slice(1).map(c=>({c,value:totals[c]})).filter(x=>x.value>0)
+  .map(({c,value})=>{const pct=value/sp*100;
+   return `<div class="catrow"><div class="ct"><span style="color:${CC[c]}">${c}</span><span>${m(value)} · ${Math.round(pct)}%</span></div><div class="catbar"><i style="width:${pct}%;background:${CC[c]}"></i></div></div>`;}).join("");
+ $("csc").innerHTML=`<div class="nav"><span></span><b>Расходы по категориям · ${MN[+mo.slice(5)-1]} ${mo.slice(0,4)}</b><button onclick="closeCatStats()" aria-label="Закрыть">${ic("close",20)}</button></div>
+ <div class="tiles">${tile("Всего расходов",m(sp))}</div>${rows||"<p class='mut'>Расходов за этот месяц нет.</p>"}`;
+}
+
 function drawMonth(){
  const n=dim(mo),tot=zero();let ws=0,rows="";
  for(let i=1;i<=n;i++){const date=mo+"-"+pad(i),w=dow(date),s=dayTot(date);
@@ -317,7 +338,7 @@ function drawMonth(){
  ${tile("Расход против прошлого месяца",mg.pt?ms(dv):"—",mg.pt?sg(-dv):"")}${tile("Доход против прошлого месяца",mg.pi?ms(di):"—",mg.pi?sg(di):"","inc")}${tile("В среднем за неделю",m(sp/(n/7)))}</div>
  </div><div class="b">
  <h4>Нарастающим итогом: расход и доход</h4>
- <div class="gr">${mg.svg}<div class="leg"><span><i style="background:#ff4d4d"></i>расход, этот месяц</span><span><i style="background:#f5c542"></i>расход, итог прошлого</span><span><i style="background:#5fd68a"></i>доход, этот месяц</span><span><i style="background:#4da3ff"></i>доход, итог прошлого</span></div></div>
+ <div class="gr cat-trigger" role="button" tabindex="0" aria-label="Показать расходы по категориям за месяц" onclick="openCatStats()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCatStats();}">${mg.svg}<div class="leg"><span><i style="background:#ff4d4d"></i>расход, этот месяц</span><span><i style="background:#f5c542"></i>расход, итог прошлого</span><span><i style="background:#5fd68a"></i>доход, этот месяц</span><span><i style="background:#4da3ff"></i>доход, итог прошлого</span></div><small>Нажмите, чтобы посмотреть расходы по категориям</small></div>
  <h4>Доли расходов: месяц (полоса) / среднее по прошлым месяцам (белая метка)</h4>
  <div class="gr">${shareGraph(tot,av)}</div>
  ${av?"":"<p class='mut'><small>Среднее появится после первого завершённого месяца.</small></p>"}
@@ -327,7 +348,8 @@ function drawMonth(){
  <table><tr><th>День</th>${ths}<th>Нед.</th></tr>${rows}
  <tr class="sum"><td>Итого</td>${tds(tot)}<td></td></tr>
  <tr><td>Доля</td><td></td>${shr}<td></td></tr></table>
- </div></div>`;}
+ </div></div>`;
+ if(!$("cs").hidden)drawCatStats();}
 
 function drawYear(){
  const hm=new Set(d.tx.map(x=>x.date.slice(0,7)));
